@@ -3,8 +3,8 @@
 Adding a kind of file here is not a new rule: it changes nothing for the languages that were there.
 `verify` counts every published language again, so a change that does touch one is noticed.
 """
-NOT_SOURCE = {"fighter.json", "look.json", "Dockerfile", ".DS_Store", "Cargo.lock", "Package.resolved", "package-lock.json"}
-OUTPUTS = {"build", "target", "zig-out", ".zig-cache", "node_modules", "lib", "testlib", "__pycache__", ".mypy_cache", "changes", "broken"}
+NOT_SOURCE = {"fighter.json", "look.json", "Dockerfile", ".DS_Store", "Cargo.lock", "Package.resolved", "package-lock.json", "caps.lock.cirru"}
+OUTPUTS = {"build", "target", "zig-out", ".zig-cache", "node_modules", "lib", "testlib", "__pycache__", ".mypy_cache", ".calcit", "changes", "broken"}
 
 SLASHES = r"//[^\n]*|/\*.*?\*/"
 QUOTED = r'"(?:\\.|[^"\\\n])*"'
@@ -26,4 +26,5 @@ SYNTAX = {
     "Makefile": (HASH, QUOTED),
     ".xml": (r"<!--.*?-->", QUOTED),
     ".json": (r"(?!)", QUOTED),
+    ".cirru": (r"(?!)", QUOTED),
 }

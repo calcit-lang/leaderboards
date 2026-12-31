@@ -1,0 +1,35 @@
+{
+  "name": "Calcit",
+  "url": "https://calcit-lang.org/",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks, Perceus RC and the WebAssembly sandbox"
+  },
+  "skins": {
+    "wasi": {
+      "name": "WASI",
+      "how": "Compiled to WASI 0.3 WebAssembly and AOT-compiled by Wasmtime",
+      "tools": [
+        "calcit",
+        "wasmtime"
+      ],
+      "version": "calcit --version",
+      "says": "0.",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "calcit bundle.cirru && calcit build/calcit.cirru wasi -o build/debug/arena.wasm",
+        "test": "calcit bundle.cirru && calcit build/calcit.cirru --entry test wasi -o build/debug/test.wasm && wasmtime run -S p3 -W component-model-more-async-builtins=y -W component-model-async-stackful=y --dir=. build/debug/test.wasm",
+        "run": "wasmtime run -S p3 -W component-model-more-async-builtins=y -W component-model-async-stackful=y --dir=. build/debug/arena.wasm"
+      },
+      "release": {
+        "build": "calcit bundle.cirru && calcit build/calcit.cirru wasi -o build/release/arena.wasm && wasmtime compile -S p3 -W component-model-more-async-builtins=y -W component-model-async-stackful=y build/release/arena.wasm -o build/release/arena.cwasm",
+        "run": "wasmtime run --allow-precompiled -S p3 -W component-model-more-async-builtins=y -W component-model-async-stackful=y --dir=. build/release/arena.cwasm"
+      },
+      "ships": [
+        "build/release/arena.cwasm"
+      ]
+    }
+  }
+}

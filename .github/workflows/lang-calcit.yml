@@ -1,0 +1,30 @@
+# Written by `python3 arena.py ci`. Don't edit: every language gets the same.
+name: 'Calcit'
+on:
+  pull_request:
+    paths:
+      - 'fighters/calcit/**'
+      - 'engine/**'
+      - 'arena.py'
+      - '.github/workflows/attempt.yml'
+      - '.github/workflows/lang-calcit.yml'
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'Rounds. A season needs 15'
+        type: string
+        default: '15'
+permissions:
+  contents: read
+concurrency:
+  group: calcit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fight:
+    uses: ./.github/workflows/attempt.yml
+    with:
+      lang: calcit
+      rounds: ${{ inputs.rounds || '1' }}
+      # A pull request only has to get every answer right, on any machine. Numbers for a season need the season's processor.
+      cpu: ${{ inputs.rounds && 'Neoverse-N2' || '' }}
+      last: true
