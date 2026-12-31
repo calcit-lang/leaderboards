@@ -9,11 +9,6 @@ on:
       - '.github/workflows/attempt.yml'
       - '.github/workflows/lang-calcit.yml'
   workflow_dispatch:
-    inputs:
-      rounds:
-        description: 'Rounds. A season needs 15'
-        type: string
-        default: '15'
 permissions:
   contents: read
 concurrency:
@@ -24,7 +19,5 @@ jobs:
     uses: ./.github/workflows/attempt.yml
     with:
       lang: calcit
-      rounds: ${{ inputs.rounds || '1' }}
-      # A pull request only has to get every answer right, on any machine. Numbers for a season need the season's processor.
-      cpu: ${{ inputs.rounds && 'Neoverse-N2' || '' }}
-      last: true
+      # Here every answer has to be right, on any machine. Numbers for the page come from the Season workflow.
+      rounds: '1'

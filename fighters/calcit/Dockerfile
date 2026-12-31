@@ -1,18 +1,23 @@
 FROM rust:1-slim-trixie AS calcit-builder
-ARG CALCIT_VERSION=0.81.0
-RUN case "$(uname -m)" in \
-      aarch64) asset="calcit-linux-aarch64" ;; \
-      x86_64)  asset="calcit" ;; \
-      *)       asset="" ;; \
-    esac; \
-    if [ -n "$asset" ]; then \
-      apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
-      && curl -fsSL "https://github.com/calcit-lang/calcit/releases/download/$CALCIT_VERSION/$asset" -o /usr/local/cargo/bin/calcit \
-      && chmod +x /usr/local/cargo/bin/calcit \
-      && rm -rf /var/lib/apt/lists/*; \
+ARG CALCIT_VERSION=0.82.0
+ARG CAPS_VERSION=0.3.3
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+ && case "$(uname -m)" in \
+      aarch64) calcit_asset="calcit-linux-aarch64"; caps_asset="caps-linux-aarch64" ;; \
+      x86_64)  calcit_asset="calcit"; caps_asset="caps" ;; \
+      *)       calcit_asset=""; caps_asset="" ;; \
+    esac \
+ && if [ -n "$calcit_asset" ] && curl -fsSL "https://github.com/calcit-lang/calcit/releases/download/$CALCIT_VERSION/$calcit_asset" -o /usr/local/cargo/bin/calcit; then \
+      chmod +x /usr/local/cargo/bin/calcit; \
     else \
-      cargo install calcit --version "$CALCIT_VERSION" --locked; \
-    fi
+      rm -f /usr/local/cargo/bin/calcit && cargo install calcit --version "$CALCIT_VERSION" --locked; \
+    fi \
+ && if [ -n "$caps_asset" ] && curl -fsSL "https://github.com/calcit-lang/caps/releases/download/$CAPS_VERSION/$caps_asset" -o /usr/local/cargo/bin/caps; then \
+      chmod +x /usr/local/cargo/bin/caps; \
+    else \
+      rm -f /usr/local/cargo/bin/caps && cargo install calcit-caps --version "$CAPS_VERSION" --locked; \
+    fi \
+ && rm -rf /var/lib/apt/lists/*
 
 FROM debian:trixie-slim AS wasmtime
 ARG WASMTIME_VERSION=v50.0.0
@@ -27,6 +32,7 @@ FROM debian:trixie-slim AS wasi-dev
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=calcit-builder /usr/local/cargo/bin/calcit /usr/local/bin/calcit
+COPY --from=calcit-builder /usr/local/cargo/bin/caps /usr/local/bin/caps
 COPY --from=wasmtime /opt/wasmtime/wasmtime /opt/wasmtime/wasmtime
 ENV PATH=/opt/wasmtime:/usr/local/bin:/usr/bin:/bin
 

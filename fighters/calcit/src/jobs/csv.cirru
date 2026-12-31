@@ -1,21 +1,20 @@
 ns arena.jobs.csv
   :require
     arena.kit :refer $ to-i32 roll roll-word fold-step parse-int
-    calcit.std.csv :refer $ format-csv-field parse-csv-row
+    calcit.std.csv :refer $ format-csv parse-csv
 
 def CITIES $ [] |cairo |lima |oslo |tokyo
 
 defn build-table (seed n)
   fn-type $ Fn Number Number (-> String)
   let
-      buf $ &buf-list:new
+      rows $ assert-type (&buf-list:new) (BufList (List String))
       dq $ char-from-code 34
-      nl &newline
-    &buf-list:push buf |city,note,amount
+    &buf-list:push rows ([] |city |note |amount)
     loop
         i 0
         x $ bit-or seed 0
-      if (= i n) (str (.join-string (&buf-list:to-list buf) nl) nl)
+      if (= i n) (format-csv (&buf-list:to-list rows))
         let
             x1 $ roll x
             city $ .unwrap-or (.get CITIES (bit-ushr x1 30)) |cairo
@@ -30,34 +29,33 @@ defn build-table (seed n)
                 note $ str note0 "|, " dq (:word rw2) dq
                 x4 $ roll (:seed rw2)
                 amount $ bit-ushr x4 20
-              &buf-list:push buf (str city |, (format-csv-field note) |, amount)
+              &buf-list:push rows ([] city note (str amount))
               recur (+ i 1) x4
             let
                 x4 $ roll x3
                 amount $ bit-ushr x4 20
-              &buf-list:push buf (str city |, (format-csv-field note0) |, amount)
+              &buf-list:push rows ([] city note0 (str amount))
               recur (+ i 1) x4
 
 defn run (seed n)
   fn-type $ Fn Number Number (-> Number)
   let
-      lines $ split (build-table seed n) &newline
-      num-lines $ count lines
+      rows $ parse-csv (build-table seed n)
+      num-rows $ count rows
     loop
         idx 1
         s-cairo 0
         s-lima 0
         s-oslo 0
         s-tokyo 0
-      if (>= idx num-lines)
+      if (>= idx num-rows)
         let
             t0 $ fold-step 0 (to-i32 s-cairo)
             t1 $ fold-step t0 (to-i32 s-lima)
             t2 $ fold-step t1 (to-i32 s-oslo)
           fold-step t2 (to-i32 s-tokyo)
         let
-            line $ .unwrap-or (.get lines idx) |
-            row $ parse-csv-row line
+            row $ .unwrap-or (.get rows idx) ([])
             city $ .unwrap-or (.get row 0) |
             note $ .unwrap-or (.get row 1) |
             amt $ .unwrap-or (.get row 2) |0
