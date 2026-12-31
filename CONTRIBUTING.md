@@ -46,8 +46,8 @@ Good output:
 Every command below starts from this folder, unless it says otherwise. Write your folder's name
 wherever you see `your-lang`.
 
-The output on this page is real. It comes from the Go fighter, and from a trial with Swift that
-never entered the ring.
+The output on this page is real. It comes from the Go fighter, and from a first try at Swift,
+before it had a corner here.
 
 ## 1. Copy the closest fighter
 
@@ -74,7 +74,7 @@ looks like. From the top folder:
 
     python3 -c 'from engine import code; print(*code.SYNTAX)'
 
-    .c .h .go .java .rs .mod .zig .ts .py .rb .hd .toml .rbs .ini .clang-tidy Steepfile Makefile .xml .json
+    .c .h .go .java .rs .swift .mod .zig .ts .py .rb .hd .toml .rbs .ini .clang-tidy Steepfile Makefile .xml .json
 
 Is the ending of your source and build files missing? Then you need one small change in `engine/code.py`.
 [Here is how](docs/FIGHTER.md#a-file-type-the-arena-doesnt-know). You can do it at the end.

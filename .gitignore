@@ -11,6 +11,7 @@ __pycache__/
 /fighters/java/testlib/
 /fighters/rust/Cargo.lock
 /fighters/rust/target/
+/fighters/swift/Package.resolved
 /fighters/typescript/node_modules/
 /fighters/typescript/package-lock.json
 /fighters/zig/.zig-cache/

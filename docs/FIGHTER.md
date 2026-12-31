@@ -88,9 +88,9 @@ you see this:
     arena: Package.swift: teach engine/code.py its comments first
 
 Then add your ending there. If comments and texts look like those of a language in the list, add it
-to that line. In a trial with Swift, this was enough:
+to that line. For Swift, this was enough:
 
-    for end in (".c", ".h", ".go", ".java", ".rs", ".mod", ".swift")
+    for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod")
 
 Otherwise add a line of your own: first what a comment looks like, then the texts that may have a
 comment sign in them. This is the only change outside your folder and your workflow file. Say so in
