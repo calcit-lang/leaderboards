@@ -27,7 +27,8 @@
                       let
                           idx $ - (count code) 1
                           prev $ .unwrap-or (.get code idx) (Instr :op 12 :arg 0)
-                          updated $ Instr :op (:op prev) :arg $ to-i32 (parse-int tok)
+                          updated $ Instr :op (:op prev) :arg $ to-i32
+                            .unwrap-or (.parse-int tok) 0
                         recur (+ i 1) (assoc code idx updated)
                       recur (+ i 1)
                         append code $ Instr :op (op-code tok) :arg 0
@@ -160,4 +161,4 @@
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-vm $ :require
-          arena-kit :refer $ to-i32 u32-add u32-mul u32-shr u32-rotl parse-int
+          arena-kit :refer $ to-i32 u32-add u32-mul u32-shr u32-rotl

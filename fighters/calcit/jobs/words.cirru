@@ -15,12 +15,8 @@
                     i 0
                     s $ to-i32 seed
                     m $ {}
-                  if (= i n) m $ let
-                      rw $ roll-word s
-                      w $ :word rw
-                      c $ .unwrap-or (.get m w) 0
-                    recur (+ i 1) (:seed rw)
-                      assoc m w $ + c 1
+                  if (= i n) m $ let[] (ns w) (roll-word s)
+                    recur (+ i 1) ns $ .upsert m w 1 inc
                 sum $ foldl (keys counts) 0 $ fn (acc w)
                   fn-type $ Fn Number String $ -> Number
                   let
@@ -32,4 +28,4 @@
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-words $ :require
-          arena-kit :refer $ to-i32 u32-add u32-mul roll-word RolledWord fnv-str
+          arena-kit :refer $ to-i32 u32-add u32-mul roll-word fnv-str

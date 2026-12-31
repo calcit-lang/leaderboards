@@ -30,22 +30,20 @@
                         , |cairo
                       x2 $ roll x1
                       quoted $ bit-ushr x2 31
-                      rw1 $ roll-word x2
-                      note0 $ :word rw1
-                      x3 $ :seed rw1
-                    if (= quoted 1)
-                      let
-                          rw2 $ roll-word x3
-                          note $ str note0 "|, " dq (:word rw2) dq
-                          x4 $ roll $ :seed rw2
-                          amount $ bit-ushr x4 20
-                        &buf-list:push rows $ [] city note $ str amount
-                        recur (+ i 1) x4
-                      let
-                          x4 $ roll x3
-                          amount $ bit-ushr x4 20
-                        &buf-list:push rows $ [] city note0 $ str amount
-                        recur (+ i 1) x4
+                    let[] (x3 note0) (roll-word x2)
+                      if (= quoted 1)
+                        let[] (x3b w2) (roll-word x3)
+                          let
+                              note $ str note0 "|, " dq w2 dq
+                              x4 $ roll x3b
+                              amount $ bit-ushr x4 20
+                            &buf-list:push rows $ [] city note $ str amount
+                            recur (+ i 1) x4
+                        let
+                            x4 $ roll x3
+                            amount $ bit-ushr x4 20
+                          &buf-list:push rows $ [] city note0 $ str amount
+                          recur (+ i 1) x4
           :schema $ quote $ Fn Number Number (-> String)
         'run $ %{} 'CodeEntry
           :code $ quote $ defn run (seed n)
@@ -69,7 +67,9 @@
                       city $ .unwrap-or (.get row 0) |
                       note $ .unwrap-or (.get row 1) |
                       amt $ .unwrap-or (.get row 2) |0
-                      add-v $ + (parse-int amt) (count note)
+                      add-v $ +
+                        .unwrap-or (.parse-int amt) 0
+                        count note
                     cond
                         = city |cairo
                         recur (+ idx 1) (+ s-cairo add-v) s-lima s-oslo s-tokyo
@@ -83,5 +83,5 @@
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-csv $ :require
-          arena-kit :refer $ to-i32 roll roll-word fold-step parse-int
+          arena-kit :refer $ to-i32 roll roll-word fold-step
           calcit.std.csv :refer $ format-csv parse-csv
