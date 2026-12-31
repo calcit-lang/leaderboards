@@ -55,16 +55,18 @@
                   , nl "|defn reload! ()" nl "|  fn-type $ Fn (-> Unit)" nl "|  , &unit" nl
                 files $ let ((pf $ parse-cirru-file test-src))
                   assoc files0 (:name pf) (:entry pf)
+                mods $ let ((root (cwd)))
+                  [] (str root |/.calcit/modules/calcit.std/calcit.cirru) (str root |/.calcit/modules/calcit-regex/calcit.cirru)
                 snap $ {}
                   :package |arena
                   :entries $ {}
                     :default $ {} (:description |) (:init-fn 'arena.main/main!) (:mode :native) (:reload-fn 'arena.main/reload!)
                       :feature-policy $ {}
-                      :modules $ []
+                      :modules mods
                       :type-slots $ {}
                     :test $ {} (:description |) (:init-fn 'arena.test-runner/main!) (:mode :native) (:reload-fn 'arena.test-runner/reload!)
                       :feature-policy $ {}
-                      :modules $ []
+                      :modules mods
                       :type-slots $ {}
                   :files files
               .create-dir-all! $ fs:path |build

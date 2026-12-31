@@ -1,42 +1,9 @@
 ns arena.jobs.csv
   :require
-    arena.kit :refer $ to-i32 u32-shr roll roll-word fold-step parse-int
+    arena.kit :refer $ to-i32 roll roll-word fold-step parse-int
+    calcit.std.csv :refer $ format-csv-field parse-csv-row
 
 def CITIES $ [] |cairo |lima |oslo |tokyo
-
-defstruct FieldResult (:value String) (:next Number)
-
-defn escape-csv (s)
-  fn-type $ Fn String (-> String)
-  let
-      n $ count s
-      dq $ char-from-code 34
-      needs-quote $ loop
-          i 0
-        if (= i n) false
-          let
-              c $ get-char-code (.unwrap-or (.nth s i) |)
-            if (or (= c 44) (or (= c 34) (or (= c 10) (= c 13)))) true
-              recur (+ i 1)
-    if (not needs-quote) s
-      let
-          buf $ &buf-list:new
-        &buf-list:push buf dq
-        loop
-            i 0
-          if (= i n)
-            do
-              &buf-list:push buf dq
-              .join-string (&buf-list:to-list buf) |
-            let
-                ch $ .unwrap-or (.nth s i) |
-                c $ get-char-code ch
-              if (= c 34)
-                do
-                  &buf-list:push buf dq
-                  &buf-list:push buf dq
-                &buf-list:push buf ch
-              recur (+ i 1)
 
 defn build-table (seed n)
   fn-type $ Fn Number Number (-> String)
@@ -47,13 +14,13 @@ defn build-table (seed n)
     &buf-list:push buf |city,note,amount
     loop
         i 0
-        x $ to-i32 seed
+        x $ bit-or seed 0
       if (= i n) (str (.join-string (&buf-list:to-list buf) nl) nl)
         let
             x1 $ roll x
-            city $ .unwrap-or (.get CITIES (u32-shr x1 30)) |cairo
+            city $ .unwrap-or (.get CITIES (bit-ushr x1 30)) |cairo
             x2 $ roll x1
-            quoted $ u32-shr x2 31
+            quoted $ bit-ushr x2 31
             rw1 $ roll-word x2
             note0 $ :word rw1
             x3 $ :seed rw1
@@ -62,71 +29,18 @@ defn build-table (seed n)
                 rw2 $ roll-word x3
                 note $ str note0 "|, " dq (:word rw2) dq
                 x4 $ roll (:seed rw2)
-                amount $ u32-shr x4 20
+                amount $ bit-ushr x4 20
                 x5 $ roll x4
-                amt-str $ if (= (u32-shr x5 29) 0) |n/a (str amount)
-              &buf-list:push buf (str city |, (escape-csv note) |, amt-str)
+                amt-str $ if (= (bit-ushr x5 29) 0) |n/a (str amount)
+              &buf-list:push buf (str city |, (format-csv-field note) |, amt-str)
               recur (+ i 1) x5
             let
                 x4 $ roll x3
-                amount $ u32-shr x4 20
+                amount $ bit-ushr x4 20
                 x5 $ roll x4
-                amt-str $ if (= (u32-shr x5 29) 0) |n/a (str amount)
-              &buf-list:push buf (str city |, (escape-csv note0) |, amt-str)
+                amt-str $ if (= (bit-ushr x5 29) 0) |n/a (str amount)
+              &buf-list:push buf (str city |, (format-csv-field note0) |, amt-str)
               recur (+ i 1) x5
-
-defn parse-field (text len pos)
-  fn-type $ Fn String Number Number (-> FieldResult)
-  if (>= pos len) (FieldResult :value | :next pos)
-    let
-        c0 $ get-char-code (.unwrap-or (.nth text pos) |)
-      if (= c0 34)
-        let
-            buf $ &buf-list:new
-          loop
-              i $ + pos 1
-            if (>= i len) (FieldResult :value (.join-string (&buf-list:to-list buf) |) :next i)
-              let
-                  ch $ .unwrap-or (.nth text i) |
-                  c $ get-char-code ch
-                if (= c 34)
-                  if (and (< (+ i 1) len) (= (get-char-code (.unwrap-or (.nth text (+ i 1)) |)) 34))
-                    do
-                      &buf-list:push buf ch
-                      recur (+ i 2)
-                    FieldResult :value (.join-string (&buf-list:to-list buf) |) :next (+ i 1)
-                  do
-                    &buf-list:push buf ch
-                    recur (+ i 1)
-        let
-            buf $ &buf-list:new
-          loop
-              i pos
-            if (>= i len) (FieldResult :value (.join-string (&buf-list:to-list buf) |) :next i)
-              let
-                  ch $ .unwrap-or (.nth text i) |
-                  c $ get-char-code ch
-                if (or (= c 44) (or (= c 10) (= c 13)))
-                  FieldResult :value (.join-string (&buf-list:to-list buf) |) :next i
-                  do
-                    &buf-list:push buf ch
-                    recur (+ i 1)
-
-defn skip-eol (text len pos)
-  fn-type $ Fn String Number Number (-> Number)
-  let
-      p1 $ if (and (< pos len) (= (get-char-code (.unwrap-or (.nth text pos) |)) 13))
-        + pos 1
-        , pos
-    if (and (< p1 len) (= (get-char-code (.unwrap-or (.nth text p1) |)) 10))
-      + p1 1
-      , p1
-
-defn skip-comma (text len pos)
-  fn-type $ Fn String Number Number (-> Number)
-  if (and (< pos len) (= (get-char-code (.unwrap-or (.nth text pos) |)) 44))
-    + pos 1
-    , pos
 
 defn new-num-buf ()
   fn-type $ Fn (-> (BufList Number))
@@ -135,8 +49,7 @@ defn new-num-buf ()
 defn run (seed n)
   fn-type $ Fn Number Number (-> Number)
   let
-      text $ build-table seed n
-      lines $ split text &newline
+      lines $ split (build-table seed n) &newline
       num-lines $ count lines
       bad $ new-num-buf
     loop
@@ -160,18 +73,16 @@ defn run (seed n)
               recur (+ j 1) (fold-step acc (to-i32 (.unwrap-or (.get bad-list j) 0)))
         let
             line $ .unwrap-or (.get lines idx) |
-            len $ count line
-            f0 $ parse-field line len 0
-            f1 $ parse-field line len (skip-comma line len (:next f0))
-            f2 $ parse-field line len (skip-comma line len (:next f1))
-            city $ :value f0
-            amt-s $ :value f2
+            row $ parse-csv-row line
+            city $ .unwrap-or (.get row 0) |
+            note $ .unwrap-or (.get row 1) |
+            amt-s $ .unwrap-or (.get row 2) |0
           if (= amt-s |n/a)
             do
               &buf-list:push bad idx
               recur (+ idx 1) s-cairo s-lima s-oslo s-tokyo
             let
-                add-v $ + (parse-int amt-s) (count (:value f1))
+                add-v $ + (parse-int amt-s) (count note)
               cond
                 (= city |cairo) (recur (+ idx 1) (+ s-cairo add-v) s-lima s-oslo s-tokyo)
                 (= city |lima) (recur (+ idx 1) s-cairo (+ s-lima add-v) s-oslo s-tokyo)

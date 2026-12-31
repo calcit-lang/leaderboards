@@ -1,6 +1,6 @@
 ns arena.jobs.digest
   :require
-    arena.kit :refer $ to-i32 u32-add u32-shr roll
+    arena.kit :refer $ to-i32 u32-add roll
 
 defstruct ShaState
   :h0 Number
@@ -33,79 +33,15 @@ defstruct BlockRoll
 
 defstruct WordRoll (:seed Number) (:word Number)
 
-def SHA-K $ []
-  to-i32 0x428a2f98
-  to-i32 0x71374491
-  to-i32 0xb5c0fbcf
-  to-i32 0xe9b5dba5
-  to-i32 0x3956c25b
-  to-i32 0x59f111f1
-  to-i32 0x923f82a4
-  to-i32 0xab1c5ed5
-  to-i32 0xd807aa98
-  to-i32 0x12835b01
-  to-i32 0x243185be
-  to-i32 0x550c7dc3
-  to-i32 0x72be5d74
-  to-i32 0x80deb1fe
-  to-i32 0x9bdc06a7
-  to-i32 0xc19bf174
-  to-i32 0xe49b69c1
-  to-i32 0xefbe4786
-  to-i32 0x0fc19dc6
-  to-i32 0x240ca1cc
-  to-i32 0x2de92c6f
-  to-i32 0x4a7484aa
-  to-i32 0x5cb0a9dc
-  to-i32 0x76f988da
-  to-i32 0x983e5152
-  to-i32 0xa831c66d
-  to-i32 0xb00327c8
-  to-i32 0xbf597fc7
-  to-i32 0xc6e00bf3
-  to-i32 0xd5a79147
-  to-i32 0x06ca6351
-  to-i32 0x14292967
-  to-i32 0x27b70a85
-  to-i32 0x2e1b2138
-  to-i32 0x4d2c6dfc
-  to-i32 0x53380d13
-  to-i32 0x650a7354
-  to-i32 0x766a0abb
-  to-i32 0x81c2c92e
-  to-i32 0x92722c85
-  to-i32 0xa2bfe8a1
-  to-i32 0xa81a664b
-  to-i32 0xc24b8b70
-  to-i32 0xc76c51a3
-  to-i32 0xd192e819
-  to-i32 0xd6990624
-  to-i32 0xf40e3585
-  to-i32 0x106aa070
-  to-i32 0x19a4c116
-  to-i32 0x1e376c08
-  to-i32 0x2748774c
-  to-i32 0x34b0bcb5
-  to-i32 0x391c0cb3
-  to-i32 0x4ed8aa4a
-  to-i32 0x5b9cca4f
-  to-i32 0x682e6ff3
-  to-i32 0x748f82ee
-  to-i32 0x78a5636f
-  to-i32 0x84c87814
-  to-i32 0x8cc70208
-  to-i32 0x90befffa
-  to-i32 0xa4506ceb
-  to-i32 0xbef9a3f7
-  to-i32 0xc67178f2
+def SHA-K $ [] 0x428a2f98 0x71374491 0xb5c0fbcf 0xe9b5dba5 0x3956c25b 0x59f111f1 0x923f82a4 0xab1c5ed5 0xd807aa98 0x12835b01 0x243185be 0x550c7dc3 0x72be5d74 0x80deb1fe 0x9bdc06a7 0xc19bf174 0xe49b69c1 0xefbe4786 0x0fc19dc6 0x240ca1cc 0x2de92c6f 0x4a7484aa 0x5cb0a9dc 0x76f988da 0x983e5152 0xa831c66d 0xb00327c8 0xbf597fc7 0xc6e00bf3 0xd5a79147 0x06ca6351 0x14292967 0x27b70a85 0x2e1b2138 0x4d2c6dfc 0x53380d13 0x650a7354 0x766a0abb 0x81c2c92e 0x92722c85 0xa2bfe8a1 0xa81a664b 0xc24b8b70 0xc76c51a3 0xd192e819 0xd6990624 0xf40e3585 0x106aa070 0x19a4c116 0x1e376c08 0x2748774c 0x34b0bcb5 0x391c0cb3 0x4ed8aa4a 0x5b9cca4f 0x682e6ff3 0x748f82ee 0x78a5636f 0x84c87814 0x8cc70208 0x90befffa 0xa4506ceb 0xbef9a3f7 0xc67178f2
 
 defn init-state ()
   fn-type $ Fn (-> ShaState)
-  ShaState :h0 (to-i32 0x6a09e667) :h1 (to-i32 0xbb67ae85) :h2 (to-i32 0x3c6ef372) :h3 (to-i32 0xa54ff53a) :h4 (to-i32 0x510e527f) :h5 (to-i32 0x9b05688c) :h6 (to-i32 0x1f83d9ab) :h7 (to-i32 0x5be0cd19)
+  ShaState :h0 0x6a09e667 :h1 (bit-or 0xbb67ae85 0) :h2 0x3c6ef372 :h3 (bit-or 0xa54ff53a 0) :h4 0x510e527f :h5 (bit-or 0x9b05688c 0) :h6 0x1f83d9ab :h7 0x5be0cd19
 
 defn rotr (x n)
   fn-type $ Fn Number Number (-> Number)
-  bit-or (u32-shr x n) (bit-shl x (- 32 n))
+  bit-or (bit-ushr x n) (bit-shl x (- 32 n))
 
 defn compress (st w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15)
   fn-type $ Fn ShaState Number Number Number Number Number Number Number Number Number Number Number Number Number Number Number Number (-> ShaState)
@@ -140,13 +76,13 @@ defn compress (st w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15)
       let
           s1 $ bit-xor (bit-xor (rotr e 6) (rotr e 11)) (rotr e 25)
           ch $ bit-xor (bit-and e f) (bit-and (bit-xor e -1) g)
-          ki $ .unwrap-or (.get SHA-K i) 0
+          ki $ bit-or (.unwrap-or (.get SHA-K i) 0) 0
           t1 $ u32-add (u32-add (u32-add (u32-add h s1) ch) ki) v0
           s0 $ bit-xor (bit-xor (rotr a 2) (rotr a 13)) (rotr a 22)
           maj $ bit-xor (bit-xor (bit-and a b) (bit-and a c)) (bit-and b c)
           t2 $ u32-add s0 maj
-          ss0 $ bit-xor (bit-xor (rotr v1 7) (rotr v1 18)) (u32-shr v1 3)
-          ss1 $ bit-xor (bit-xor (rotr v14 17) (rotr v14 19)) (u32-shr v14 10)
+          ss0 $ bit-xor (bit-xor (rotr v1 7) (rotr v1 18)) (bit-ushr v1 3)
+          ss1 $ bit-xor (bit-xor (rotr v14 17) (rotr v14 19)) (bit-ushr v14 10)
           next-w $ u32-add (u32-add (u32-add ss1 v9) ss0) v0
         recur (+ i 1)
           u32-add t1 t2
@@ -159,13 +95,13 @@ defn roll-word-be (seed)
   fn-type $ Fn Number (-> WordRoll)
   let
       x1 $ roll seed
-      b0 $ u32-shr x1 24
+      b0 $ bit-ushr x1 24
       x2 $ roll x1
-      b1 $ u32-shr x2 24
+      b1 $ bit-ushr x2 24
       x3 $ roll x2
-      b2 $ u32-shr x3 24
+      b2 $ bit-ushr x3 24
       x4 $ roll x3
-      b3 $ u32-shr x4 24
+      b3 $ bit-ushr x4 24
       w $ bit-or (bit-shl b0 24) (bit-or (bit-shl b1 16) (bit-or (bit-shl b2 8) b3))
     WordRoll :seed x4 :word w
 
@@ -226,7 +162,7 @@ defn sha256-stream (seed n)
       rem-bytes $ &number:rem n 64
     loop
         blk 0
-        x $ to-i32 seed
+        x $ bit-or seed 0
         st $ init-state
       if (= blk full-blocks)
         let
@@ -247,18 +183,18 @@ defn sha256-stream (seed n)
                       do
                         &buf-list:push buf 0
                         recur (+ z 1)
-                  &buf-list:push buf (bit-and (u32-shr bit-hi 24) 255)
-                  &buf-list:push buf (bit-and (u32-shr bit-hi 16) 255)
-                  &buf-list:push buf (bit-and (u32-shr bit-hi 8) 255)
+                  &buf-list:push buf (bit-and (bit-ushr bit-hi 24) 255)
+                  &buf-list:push buf (bit-and (bit-ushr bit-hi 16) 255)
+                  &buf-list:push buf (bit-and (bit-ushr bit-hi 8) 255)
                   &buf-list:push buf (bit-and bit-hi 255)
-                  &buf-list:push buf (bit-and (u32-shr bit-lo 24) 255)
-                  &buf-list:push buf (bit-and (u32-shr bit-lo 16) 255)
-                  &buf-list:push buf (bit-and (u32-shr bit-lo 8) 255)
+                  &buf-list:push buf (bit-and (bit-ushr bit-lo 24) 255)
+                  &buf-list:push buf (bit-and (bit-ushr bit-lo 16) 255)
+                  &buf-list:push buf (bit-and (bit-ushr bit-lo 8) 255)
                   &buf-list:push buf (bit-and bit-lo 255)
                   &buf-list:to-list buf
                 let
                     nx $ roll cur
-                  &buf-list:push buf (u32-shr nx 24)
+                  &buf-list:push buf (bit-ushr nx 24)
                   recur (+ i 1) nx
             st1 $ compress-bytes st tail-bytes 0
           if (= (count tail-bytes) 128)
@@ -296,7 +232,7 @@ defn sha256-digest32 (st)
     :h5 st
     :h6 st
     :h7 st
-    to-i32 0x80000000
+    bit-or 0x80000000 0
     , 0 0 0 0 0 0 256
 
 defn run (seed n rounds)

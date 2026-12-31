@@ -11,12 +11,13 @@
       "how": "Compiled to WASI 0.3 WebAssembly and AOT-compiled by Wasmtime",
       "tools": [
         "calcit",
+        "git",
         "wasmtime"
       ],
       "version": "calcit --version",
       "says": "0.",
-      "fetch": null,
-      "packages": null,
+      "fetch": "rm -rf .calcit/modules && git clone -q --depth 1 -b 0.9.0 https://github.com/calcit-lang/calcit.std .calcit/modules/calcit.std && git clone -q --depth 1 -b 0.3.0 https://github.com/calcit-lang/calcit-regex .calcit/modules/calcit-regex",
+      "packages": "for d in .calcit/modules/*; do echo \"$(basename \"$d\")@$(git -C \"$d\" describe --tags --exact-match)\"; done",
       "dev": {
         "check": null,
         "build": "calcit bundle.cirru && calcit build/calcit.cirru wasi -o build/debug/arena.wasm",
